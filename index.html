@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة إبداع | بديل Behance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f9f9f9;
+        }
+        
+        /* إخفاء شريط التمرير للقوائم الأفقية مع الحفاظ على إمكانية التمرير */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* تأثيرات الظل عند تمرير الماوس مثل Behance */
+        .project-card {
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .image-overlay {
+            background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 40%);
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+        }
+
+        .project-card:hover .image-overlay {
+            opacity: 1;
+        }
+
+        .action-btn {
+            transform: translateY(10px);
+            opacity: 0;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .project-card:hover .action-btn {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="text-gray-900">
+
+    <!-- شريط التنقل العلوي -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="px-6 flex items-center justify-between h-16">
+            <!-- الشعار والروابط الرئيسية -->
+            <div class="flex items-center gap-8">
+                <a href="#" class="text-2xl font-black tracking-tighter text-blue-600">
+                    Bēhance <span class="text-sm font-bold text-gray-800 ml-1">عربي</span>
+                </a>
+                
+                <div class="hidden lg:flex items-center gap-6 font-bold text-[15px] text-gray-900">
+                    <a href="#" class="border-b-2 border-black py-5">اكتشف</a>
+                    <a href="#" class="hover:text-blue-600 py-5 transition-colors">البث المباشر</a>
+                    <a href="#" class="hover:text-blue-600 py-5 transition-colors">الوظائف</a>
+                </div>
+            </div>
+
+            <!-- شريط البحث (في المنتصف) -->
+            <div class="hidden md:flex flex-1 max-w-2xl mx-8 relative">
+                <div class="w-full bg-gray-100 rounded-full flex items-center px-4 py-2.5 border border-transparent focus-within:border-gray-300 focus-within:bg-white transition-all hover:bg-gray-200">
+                    <i data-lucide="search" class="text-gray-500 w-5 h-5 ml-3"></i>
+                    <input type="text" placeholder="ابحث عن المشاريع، الصور، أو المصممين..." class="w-full bg-transparent border-none outline-none text-sm font-semibold placeholder-gray-500">
+                </div>
+            </div>
+
+            <!-- أزرار تسجيل الدخول -->
+            <div class="flex items-center gap-4">
+                <button class="hidden sm:block text-sm font-bold text-gray-600 hover:text-black">تسجيل الدخول</button>
+                <button class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold py-2 px-5 rounded-full transition-colors">
+                    إنشاء حساب
+                </button>
+                <button class="text-gray-600 hover:text-black sm:hidden">
+                    <i data-lucide="search" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط الفلاتر والتصنيفات -->
+        <div class="px-6 py-3 flex items-center gap-3 overflow-x-auto hide-scrollbar border-t border-gray-100 bg-white shadow-sm relative z-40">
+            <button class="flex items-center gap-2 bg-gray-900 text-white px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                الفلاتر
+            </button>
+            <div class="w-px h-6 bg-gray-300 mx-2"></div>
+            
+            <!-- أزرار التصنيفات -->
+            <div id="categories-container" class="flex gap-2">
+                <!-- سيتم إضافتها عبر الجافاسكريبت -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- شبكة المشاريع (الشبكة الرئيسية) -->
+    <main class="p-6 max-w-[2000px] mx-auto">
+        <div id="projects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+            <!-- سيتم إضافة المشاريع هنا عبر الجافاسكريبت -->
+        </div>
+    </main>
+
+    <script>
+        // تفعيل أيقونات Lucide
+        lucide.createIcons();
+
+        // بيانات التصنيفات (الفلاتر)
+        const categories = [
+            "تصميم جرافيك", "تصميم واجهات UI/UX", "التصوير الفوتوغرافي", 
+            "الرسم الرقمي", "الهوية البصرية", "تصميم المنتجات", 
+            "الرسوم المتحركة", "الهندسة المعمارية", "تصميم الأزياء"
+        ];
+
+        // حقن التصنيفات في HTML
+        const categoriesContainer = document.getElementById('categories-container');
+        categories.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.className = "px-4 py-1.5 rounded-full border border-gray-300 text-sm font-bold text-gray-700 hover:border-gray-900 hover:text-gray-900 whitespace-nowrap transition-colors bg-white";
+            btn.textContent = cat;
+            categoriesContainer.appendChild(btn);
+        });
+
+        // بيانات وهمية للمشاريع (Mock Data)
+        const projects = [
+            {
+                id: 1,
+                title: "تطبيق موبايل للخدمات البنكية",
+                author: "أحمد الكيلاني",
+                avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80",
+                image: "https://images.unsplash.com/photo-1618761714954-0b8cd0026356?auto=format&fit=crop&w=800&q=80",
+                likes: "1.2k",
+                views: "8.5k",
+                category: "UI/UX"
+            },
+            {
+                id: 2,
+                title: "هوية بصرية لمقهى محلي",
+                author: "سارة محمد",
+                avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80",
+                image: "https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=800&q=80",
+                likes: "3.4k",
+                views: "12k",
+                category: "Branding"
+            },
+            {
+                id: 3,
+                title: "تصوير منتجات تجميلية",
+                author: "خالد عبدلله",
+                avatar: "https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&w=100&q=80",
+                image: "https://images.unsplash.com/photo-1526045612212-70caf35c14df?auto=format&fit=crop&w=800&q=80",
+                likes: "856",
+                views: "4.2k",
+                category: "Photography"
+            },
+            {
+                id: 4,
+                title: "تصميم موقع وكالة سفر",
+                author: "نورة العتيبي",
+                avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80",
+                image: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80",
+                likes: "2.1k",
+                views: "15k",
+                category: "Web Design"
+            },
+            {
+                id: 5,
+                title: "رسومات لشخصيات لعبة فيديو",
+                author: "طارق زياد",
+                avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=100&q=80",
+                image: "https://images.unsplash.com/photo-1614113489855-66422ad300a4?auto=format&fit=crop&w=800&q=80",
+                likes: "5.5k",
+                views: "22k",
+                category: "Illustration"
+            },
+            {
+                id: 6,
+                title: "تصميم عبوات عطور فاخرة",
+                author: "ريم حسن",
+                avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80",
+                image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80",
+                likes: "940",
+                views: "6.1k",
+                category: "Packaging"
+            },
+            {
+                id: 7,
+                title: "تصميم داخلي لشقة حديثة",
+                author: "يوسف ابراهيم",
+                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80",
+                image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80",
+                likes: "4.8k",
+                views: "18k",
+                category: "Architecture"
+            },
+            {
+                id: 8,
+                title: "أيقونات ثلاثية الأبعاد للتطبيقات",
+                author: "ليلى جمال",
+                avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80",
+                image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80",
+                likes: "1.9k",
+                views: "7.3k",
+                category: "3D Art"
+            },
+            {
+                id: 9,
+                title: "ملصقات إعلانية لحملة رياضية",
+                author: "عمر الفاروق",
+                avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80",
+                image: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80",
+                likes: "2.7k",
+                views: "11k",
+                category: "Graphic Design"
+            },
+            {
+                id: 10,
+                title: "تصميم تطبيق لتوصيل الطعام",
+                author: "منى علي",
+                avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=100&q=80",
+                image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80",
+                likes: "6.2k",
+                views: "30k",
+                category: "UI/UX"
+            }
+        ];
+
+        // وظيفة لإنشاء بطاقة المشروع
+        function createProjectCard(project) {
+            return `
+                <div class="project-card group flex flex-col gap-3 cursor-pointer">
+                    <!-- حاوية الصورة مع التأثيرات -->
+                    <div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-gray-200">
+                        <img src="${project.image}" alt="${project.title}" class="w-full h-full object-cover">
+                        
+                        <!-- الطبقة المظللة عند التمرير -->
+                        <div class="image-overlay absolute inset-0 flex flex-col justify-between p-4">
+                            <!-- زر الحفظ في الأعلى -->
+                            <div class="flex justify-end action-btn" style="transition-delay: 50ms;">
+                                <button class="bg-black/60 hover:bg-black text-white p-2.5 rounded-full backdrop-blur-sm transition-colors">
+                                    <i data-lucide="folder-plus" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- عنوان المشروع واسم التصنيف داخل الصورة (اختياري) -->
+                            <div class="text-white action-btn flex justify-between items-end" style="transition-delay: 100ms;">
+                                <h3 class="font-bold text-lg truncate pr-2 shadow-sm">${project.title}</h3>
+                                <button class="bg-black/60 hover:bg-black text-white p-2.5 rounded-full backdrop-blur-sm transition-colors shrink-0">
+                                    <i data-lucide="thumbs-up" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- معلومات المشروع أسفل الصورة -->
+                    <div class="flex justify-between items-start px-1">
+                        <div class="flex items-center gap-2 overflow-hidden">
+                            <img src="${project.avatar}" alt="${project.author}" class="w-6 h-6 rounded-full object-cover shrink-0">
+                            <div class="flex flex-col overflow-hidden">
+                                <span class="font-bold text-[13px] text-gray-900 truncate hover:underline">${project.title}</span>
+                                <span class="text-[12px] text-gray-600 truncate hover:underline">${project.author}</span>
+                            </div>
+                        </div>
+                        
+                        <!-- الإحصائيات (إعجابات ومشاهدات) -->
+                        <div class="flex items-center gap-3 text-[12px] text-gray-500 font-semibold shrink-0 mt-0.5">
+                            <div class="flex items-center gap-1 hover:text-gray-900 transition-colors">
+                                <i data-lucide="thumbs-up" class="w-3.5 h-3.5 fill-current"></i>
+                                <span>${project.likes}</span>
+                            </div>
+                            <div class="flex items-center gap-1 hover:text-gray-900 transition-colors">
+                                <i data-lucide="eye" class="w-3.5 h-3.5 fill-current"></i>
+                                <span>${project.views}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // حقن المشاريع في الشبكة
+        const grid = document.getElementById('projects-grid');
+        grid.innerHTML = projects.map(project => createProjectCard(project)).join('');
+
+        // إعادة تفعيل الأيقونات للبطاقات التي تمت إضافتها
+        lucide.createIcons();
+    </script>
+</body>
+</html>
